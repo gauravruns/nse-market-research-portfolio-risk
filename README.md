@@ -1,182 +1,125 @@
 # ⚡ Greek Gods Trading Arena
 
-**Options Greeks Portfolio Dashboard** — ZeTheta Algorithms Research Project
+**NSE Market Research, Volatility Intelligence & Portfolio Risk Platform** — *ZeTheta Algorithms Research Project*
 
-A gamified educational simulation for options portfolio risk management. Built with Python (Flask) and Black-Scholes-Merton calculations.
+🌐 **Live App (Railway):** [https://greek-gods-trading-arena-production.up.railway.app](https://greek-gods-trading-arena-production.up.railway.app)  
+📦 **Repository:** [https://github.com/gauravruns/greek-gods-trading-arena](https://github.com/gauravruns/greek-gods-trading-arena)
+
+An end-to-end Indian securities research, volatility analysis, scenario stress-testing, and portfolio risk management platform powered by **live NSE India market feeds (MCP)**, **Black-Scholes-Merton / Binomial valuation**, and **historical tail-risk analytics (VaR / CVaR)**.
+
+---
+
+## ✨ Key Features
+
+- **🔍 Global NSE Security Search & Intelligence Modal:** Search any NSE-listed equity or index (e.g., `RELIANCE`, `TCS`, `HDFCBANK`, `NIFTY`, `BANKNIFTY`) directly from the navbar to view live spot price, 52-week range, realized volatility (`20D` / `60D`), **India VIX**, `99% 1D VaR`, and an interactive **ATM ± 5 BSM Option Chain** with one-click export into Calculator, Volatility Engine, or Scenarios.
+- **⚡ Volatility Engine (`/volatility-engine`):** Live NSE / India VIX regime classifier (`HIGH` / `LOW` / `NEUTRAL`), 52-week HV Rank & Percentile, multi-horizon **Realized Volatility Cone (`10D / 20D / 60D / 120D`)**, and historical VaR/CVaR metrics.
+- **⏱ Weekly Decay Optimizer (`/decay-optimizer`):** Entry/exit timing engine modeling non-linear time decay and gamma risk across 0–7 DTE windows.
+- **📐 Strategy Lab (`/strategy-lab`):** Interactive multi-leg strategy architect, payoff visualizer (Chart.js), strategy comparison, and macro scenario simulator.
+- **🔢 Pricing & Parity Calculator (`/calculator`):** Closed-form **Black-Scholes-Merton**, single-pass 200-step **Binomial (CRR)** tree, and **Put-Call Parity** arbitrage detector with one-click NSE Spot & HV auto-fill.
+- **🌩 Scenario Stress Engine (`/scenarios`):** Stress-tests positions across 6 classic market shocks plus **symbol-specific empirical VaR & worst 5-day historical drawdown shocks** computed from NSE EOD history.
+- **📊 Portfolio Risk Dashboard (`/portfolio`):** Multi-position portfolio aggregation with live NSE spot lookup, desk risk-limit gauges, and automated hedging recommendations.
+- **🏟 Greek Gods Arena (`/arena`):** 6-level interactive portfolio hedging simulation campaign with XP progression.
 
 ---
 
 ## 📁 Project Structure
 
-```
+```text
 greek-gods-trading-arena/
-├── app.py                     ← App factory, logging & global error handlers
-├── config.py                  ← Env-driven config (Dev/Prod/Test, limits, NSE MCP)
-├── requirements.txt           ← Python dependencies
+├── app.py                     ← Flask app factory, structured logging & global error handlers
+├── config.py                  ← Env-driven config (Dev/Prod/Test, desk limits, NSE MCP URLs)
+├── Procfile                   ← Production Gunicorn entrypoint for Railway / Render
+├── requirements.txt           ← Python dependencies (Flask 3.0.3, Gunicorn 22.0.0)
 ├── routes/
-│   ├── ui.py                  ← Flask Blueprint for UI template pages
-│   └── api.py                 ← Versioned JSON API Blueprint (/api/v1 & /api)
+│   ├── ui.py                  ← UI Blueprint serving all 9 HTML pages & form workflows
+│   └── api.py                 ← Versioned JSON REST API (/api/v1 & /api compatibility)
 ├── services/
+│   ├── nse_client.py          ← Streamable HTTP MCP client (NSE CM Market & Bhavcopy) + TTL cache
+│   ├── quant_analytics.py     ← Volatility Cone, 52W HV Rank, Historical VaR & Expected Shortfall
 │   ├── pricing.py             ← BSM, single-pass CRR Binomial, Put-Call Parity, Portfolio Risk
-│   ├── quant_analytics.py     ← Realized HV Cone, HV Rank, Historical VaR & CVaR
-│   ├── nse_client.py          ← Streamable HTTP MCP client (NSE Bhavcopy & CM Market) + TTL cache
-│   └── arena_engine.py        ← 6-level Greek hedging simulation engine
+│   └── arena_engine.py        ← 6-level Arena simulation engine
 ├── utils/
-│   └── helpers.py             ← Input parsing & dynamic form-row extraction
+│   └── helpers.py             ← Safe numeric parsing & dynamic form-row extraction
 ├── tests/
-│   └── test_app.py            ← Unit & integration tests (pricing, analytics, routes, APIs)
-├── templates/                 ← Jinja2 HTML views
-└── static/                    ← CSS & JS assets
+│   └── test_app.py            ← 20 unit & integration tests (pricing, analytics, MCP, routes, API)
+├── templates/                 ← Jinja2 templates (unified dark-gold UI shell)
+└── static/                    ← Stylesheets & JS assets
 ```
 
 ---
 
-## 📡 NSE India MCP Integration & Quant Analytics
+## 📡 NSE India MCP Integration
 
-The platform integrates directly with NSE India's official Streamable HTTP Model Context Protocol (MCP) endpoints:
-- **CM Market (`https://mcp.nseindia.in/cmmkt/mcp`):** Live/delayed underlying spot snapshots cached with a 60s TTL.
-- **Bhavcopy (`https://mcp.nseindia.in/bhavcopy/cm/mcp`):** Multi-year daily EOD history cached with a 6h TTL.
+The backend connects directly to NSE India's official **Streamable HTTP** Model Context Protocol (MCP) endpoints:
 
-Using `services/quant_analytics.py`, the backend computes:
-- **Multi-Horizon Realized Volatility (10D / 20D / 30D / 60D / 90D / 252D)** & **Volatility Cone** (min / 25th / median / 75th / max + current percentile)
-- **52-Week HV Rank & Percentile** auto-loaded into `/volatility-engine`
-- **Historical Simulation VaR (95% / 99%) & Expected Shortfall (CVaR)** integrated into `/scenarios` as empirical stress shocks
-- **Graceful Fallback:** If upstream NSE MCP endpoints are unreachable or offline, responses explicitly flag `is_live: false` (`source: "reference_fallback"`) and fall back to deterministic reference data.
+| Endpoint | Purpose | Caching & Capabilities |
+| :--- | :--- | :--- |
+| `https://mcp.nseindia.in/cmmkt/mcp` | Live / intraday Capital Market snapshots (`18` tools) | `60s` TTL cache — `cm_get_stock_quote`, `cm_get_index_quote` (`NIFTY 50`, `NIFTY BANK`, `INDIA VIX`) |
+| `https://mcp.nseindia.in/bhavcopy/cm/mcp` | Historical daily EOD Bhavcopy data (`25` tools) | `6h` TTL cache — `search_symbols`, chunked 1-year `get_stock_history`, `get_index_history` (`India VIX`) |
+
+- **Resilient Fallback:** If upstream NSE MCP endpoints are unreachable or disabled (`NSE_MCP_ENABLED=false`), API payloads explicitly set `is_live: false` (`source: "reference_fallback"`) and serve deterministic reference data so the UI stays functional.
+- **Scope Note:** NSE's MCP endpoints serve the **Capital Market (CM)** segment (cash equities, indices, and India VIX), so option chains displayed in the UI are theoretical BSM values derived from live CM spot prices and realized volatility / India VIX.
 
 ---
 
-## 🧪 Running Tests
+## 📊 Pages & API Endpoints
 
+### Web Pages
+| Page | URL | Purpose |
+| :--- | :--- | :--- |
+| Home | `/` | Platform overview, Greek guide, and navigation |
+| Study Hub | `/study` | Primary & advanced Greeks, formulas, and market case studies |
+| Volatility Engine | `/volatility-engine` | Live NSE/VIX regime analysis, Volatility Cone, and Historical VaR |
+| Decay Optimizer | `/decay-optimizer` | Weekly time-decay curve and entry/exit timing engine |
+| Strategy Lab | `/strategy-lab` | Multi-leg payoff builder, library, and comparison charts |
+| Calculator | `/calculator` | BSM, CRR Binomial, and Put-Call Parity calculator with NSE auto-fill |
+| Scenarios | `/scenarios` | Classic + empirical NSE VaR/Crash stress testing |
+| Portfolio Dashboard | `/portfolio` | Multi-leg risk aggregation, limit gauges, and recommendations |
+| Arena | `/arena` | 6-level interactive hedging game |
+
+### REST API (`/api/v1`)
+- `GET /api/v1/health` — Service health check
+- `GET /api/v1/market/mcp-status` — Live connection & tool discovery status for both NSE MCP servers
+- `GET /api/v1/market/search?q=<query>` — Live NSE equity & index symbol search
+- `GET /api/v1/market/quote?symbol=<sym>` — Live/cached spot quote & 52-week range
+- `GET /api/v1/market/analytics?symbol=<sym>&days=7` — Full volatility cone, VaR/CVaR, India VIX, and BSM option chain
+- `GET /api/v1/market/option-chain?symbol=<sym>&days=7` — Theoretical BSM option chain (ATM ± 5 strikes)
+- `POST /api/v1/iv-rank` — IV Rank, IV Percentile & regime signal
+- `POST /api/v1/theta-timing` — Weekly DTE timing signal
+- `POST /api/v1/arena/start` & `POST /api/v1/arena/move` — Arena simulation endpoints
+
+---
+
+## 🚀 Running Locally & Testing
+
+### 1. Install Dependencies & Run
+```bash
+pip install -r requirements.txt
+python app.py
+```
+Open **http://127.0.0.1:5000** in your browser.
+
+### 2. Run Automated Tests
 ```bash
 python -m unittest discover -s tests -v
 ```
 
----
-
-## 🚀 How to Run Locally (Step by Step)
-
-### Step 1: Make sure Python is installed
-Open your terminal (Command Prompt on Windows, Terminal on Mac/Linux) and type:
+### 3. Deploy to Railway
 ```bash
-python --version
+railway up
 ```
-You need Python 3.8 or higher.
-
-### Step 2: Install the required packages
-Navigate to this project folder and run:
-```bash
-pip install -r requirements.txt
-```
-
-### Step 3: Run the Flask app
-```bash
-python app.py
-```
-
-### Step 4: Open in browser
-Go to: **http://127.0.0.1:5000**
-
-You'll see the Greek Gods Trading Arena homepage. That's it!
+*(Uses [Procfile](Procfile): `web: gunicorn app:app --bind 0.0.0.0:${PORT:-5000} --workers 2 --threads 4`.)*
 
 ---
 
-## 🌐 How to Deploy on GitHub + Render (Free Hosting)
+## 📚 Case Studies Covered
 
-### Part A: Push to GitHub
-
-1. Go to [github.com](https://github.com) → Sign in → Click **New repository**
-2. Name it `greek-gods-trading-arena` → Make it **Public** → Click **Create repository**
-3. In your terminal, navigate to this project folder:
-   ```bash
-   cd greek_gods_arena
-   git init
-   git add .
-   git commit -m "Initial commit - Greek Gods Trading Arena"
-   git branch -M main
-   git remote add origin https://github.com/YOUR_USERNAME/greek-gods-trading-arena.git
-   git push -u origin main
-   ```
-   *(Replace YOUR_USERNAME with your actual GitHub username)*
-
-### Part B: Deploy on Render (Free)
-
-Render hosts Flask apps for free. No credit card needed.
-
-1. Go to [render.com](https://render.com) → Sign up with GitHub
-2. Click **New +** → **Web Service**
-3. Connect your GitHub repo → Select `greek-gods-trading-arena`
-4. Fill in these settings:
-   - **Name**: greek-gods-arena (or anything)
-   - **Environment**: Python 3
-   - **Build Command**: `pip install -r requirements.txt`
-   - **Start Command**: `gunicorn app:app`
-5. Click **Create Web Service**
-6. Wait 2-3 minutes → Render gives you a live URL like: `https://greek-gods-arena.onrender.com`
-
-**That's your live website! Share the link in your project submission.**
+- **GameStop Gamma Squeeze (Jan 2021)** — Gamma amplification and short-option convexity risk
+- **XIV Volatility Collapse (Feb 2018)** — Short-volatility tail risk and VIX spike dynamics
+- **Bank Nifty Weekly Options (India)** — Expiry-week time decay acceleration and pin risk
+- **LTCM Collapse (1998)** — Correlation breakdown and portfolio risk limits failure
 
 ---
 
-## 📊 What Each Page Does
-
-| Page | URL | Description |
-|------|-----|-------------|
-| Home | `/` | Landing page with Greek cards and game levels overview |
-| Study | `/study` | Full explanations of all 5 Greeks with formulas, examples, case studies |
-| Calculator | `/calculator` | Enter any Nifty option → get all Greeks calculated using BSM |
-| Scenarios | `/scenarios` | Stress test across 6 market scenarios (Base, Crash, Rally, Black Swan, etc.) |
-
----
-
-## 🧮 BSM Formula Reference
-
-```
-d1 = [ln(S/K) + (r + σ²/2) × T] / (σ × √T)
-d2 = d1 - σ × √T
-
-Call Price = S × N(d1) - K × e^(-rT) × N(d2)
-Put  Price = K × e^(-rT) × N(-d2) - S × N(-d1)
-
-Delta (Call) = N(d1)
-Delta (Put)  = N(d1) - 1
-Gamma        = N'(d1) / (S × σ × √T)
-Theta        = -[S × N'(d1) × σ / (2√T)] - r × K × e^(-rT) × N(d2)  (÷365 for daily)
-Vega         = S × √T × N'(d1)  (÷100 for per 1% IV move)
-Rho (Call)   = K × T × e^(-rT) × N(d2)  (÷100 for per 1% rate move)
-```
-
-Where:
-- S = Spot Price (Nifty level)
-- K = Strike Price
-- T = Time to expiry in years (days ÷ 365)
-- r = Risk-free rate (RBI repo rate)
-- σ = Implied Volatility
-- N() = Cumulative Normal Distribution
-- N'() = Standard Normal PDF
-
----
-
-## 🎮 Game Levels (Campaign Mode Design)
-
-| Level | Name | Focus Greek | Challenge |
-|-------|------|-------------|-----------|
-| 1 | Delta Rookie | Δ Delta | Hedge 1 lot to delta-neutral |
-| 2 | Delta Apprentice | Δ Delta | Keep portfolio delta in [-50, +50] through ±5% moves |
-| 3 | Gamma Guardian | Γ Gamma | Navigate volatility spike, manage gamma near expiry |
-| 4 | Theta Harvester | Θ Theta | Maximize theta income on Bank Nifty weeklies |
-| 5 | Vega Voyager | ν Vega | Navigate earnings IV expansion + IV crush |
-| 6 | Greek Grandmaster | All | Full crisis scenario: manage all Greeks simultaneously |
-
----
-
-## 📚 Key Case Studies Covered
-
-- **GameStop Gamma Squeeze (Jan 2021)** — Gamma amplification, short option risk
-- **XIV Volatility Collapse (Feb 2018)** — Vega blow-up, short volatility dangers
-- **Bank Nifty Weekly Options (India)** — Theta acceleration, pin risk at expiry
-- **LTCM Collapse (1998)** — Portfolio Greeks failure, correlation breakdown
-
----
-
-*ZeTheta Algorithms Private Limited · Options Greeks Portfolio Dashboard · 15-Day Research Project*
-*For educational purposes only. Not financial advice.*
+*ZeTheta Algorithms Private Limited · Market Research & Portfolio Risk Platform*  
+*For educational and research purposes only. Not investment advice.*
