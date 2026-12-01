@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Greek Gods Trading Arena{% endblock %}</title>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
   <style>
   /* ═══════════════════════════════════════════════════════════════
@@ -25,6 +26,12 @@
     --text:      rgba(255,255,255,.88);
     --text-sub:  rgba(255,255,255,.55);
     --text-dim:  rgba(255,255,255,.35);
+    --dim:       rgba(255,255,255,.45);
+    --delta:     #d4a017;
+    --gamma:     #4ecdc4;
+    --theta:     #ff4d4d;
+    --vega:      #a855f7;
+    --rho:       #5b9ef4;
 
     /* Semantic colors (consistent meaning everywhere) */
     --c-green:   #4dff91;   /* favorable / safe / buy */
@@ -94,65 +101,59 @@
   .navbar {
     position: sticky; top: 0; z-index: 100;
     height: var(--nav-h);
-    background: rgba(13,14,26,.94);
+    background: rgba(13,14,26,.95);
     backdrop-filter: blur(20px);
     border-bottom: 1px solid var(--gold-line);
-    display: flex; align-items: center;
-    padding: 0 var(--sp-lg);
-    gap: var(--sp-lg);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 var(--sp-md);
+    gap: var(--sp-sm);
   }
   .nav-brand {
-    display: flex; align-items: center; gap: 10px;
+    display: flex; align-items: center; gap: 8px;
     flex-shrink: 0; text-decoration: none;
   }
   .nav-brand-icon {
-    width: 32px; height: 32px;
+    width: 30px; height: 30px;
     background: linear-gradient(135deg,#b8860b,#d4a017);
     border-radius: 8px;
     display: flex; align-items: center; justify-content: center;
-    font-family: 'Cinzel', serif; font-size: 16px;
+    font-family: 'Cinzel', serif; font-size: 15px;
     color: #0d0e1a; font-weight: 700; flex-shrink: 0;
   }
   .nav-brand-text {
     display: flex; flex-direction: column; line-height: 1.1;
   }
   .nav-brand-name {
-    font-family: 'Cinzel', serif; font-size: 0.82rem;
-    color: var(--gold); letter-spacing: 0.06em; font-weight: 600;
+    font-family: 'Cinzel', serif; font-size: 0.78rem;
+    color: var(--gold); letter-spacing: 0.05em; font-weight: 600;
   }
   .nav-brand-sub {
-    font-size: 0.6rem; color: var(--text-dim);
-    letter-spacing: 0.1em; text-transform: uppercase;
+    font-size: 0.54rem; color: var(--text-dim);
+    letter-spacing: 0.08em; text-transform: uppercase;
     font-family: 'JetBrains Mono', monospace;
   }
 
   .nav-links {
-    display: flex; align-items: center; gap: 2px;
-    flex: 1; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; gap: 2px;
+    flex: 1; min-width: 0;
   }
   .nav-link {
-    display: flex; align-items: center; gap: 5px;
-    padding: 6px 10px; border-radius: 6px;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 6px 8px; border-radius: 6px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.65rem; letter-spacing: 0.04em;
+    font-size: 0.67rem; letter-spacing: 0.02em;
     color: var(--text-sub);
     transition: color .2s, background .2s;
     white-space: nowrap; text-decoration: none;
     border: 1px solid transparent;
   }
   .nav-link:hover {
-    color: var(--text); background: rgba(255,255,255,.05);
+    color: var(--text); background: rgba(255,255,255,.06);
   }
   .nav-link.active {
     color: var(--gold);
     background: var(--gold-dim);
     border-color: var(--gold-line);
-  }
-  .nav-link .nl-icon { font-size: 0.75rem; }
-  .nav-link .nl-num {
-    font-size: 0.52rem; color: var(--text-dim);
-    border: 1px solid rgba(255,255,255,.12);
-    border-radius: 3px; padding: 0 3px;
   }
 
   /* Module number badges on nav */
@@ -162,16 +163,112 @@
     display: flex; align-items: center; gap: 8px;
     flex-shrink: 0;
   }
-  .nav-cta {
-    background: linear-gradient(135deg,#b8860b,#d4a017);
-    color: #0d0e1a; border: none;
-    border-radius: 6px; padding: 7px 14px;
-    font-family: 'Cinzel', serif; font-size: 0.7rem;
-    font-weight: 700; letter-spacing: 0.05em;
-    cursor: pointer; white-space: nowrap;
-    transition: opacity .2s;
+
+  /* Global NSE Security Search */
+  .nav-search-wrap {
+    position: relative;
+    width: 220px;
   }
-  .nav-cta:hover { opacity: .88; }
+  .nav-search-input {
+    width: 100%;
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--gold-line);
+    border-radius: 8px;
+    color: var(--white);
+    padding: 6px 10px 6px 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    outline: none;
+    transition: border-color .2s, background .2s;
+  }
+  .nav-search-input:focus {
+    border-color: var(--gold);
+    background: rgba(255,255,255,.09);
+  }
+  .nav-search-icon {
+    position: absolute;
+    left: 9px; top: 50%; transform: translateY(-50%);
+    font-size: 0.72rem;
+    color: var(--gold);
+    pointer-events: none;
+  }
+  .nav-search-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px); right: 0;
+    width: 310px; max-height: 340px; overflow-y: auto;
+    background: #13152a;
+    border: 1px solid var(--gold-line);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.6);
+    z-index: 300;
+  }
+  .nav-search-dropdown.open { display: block; }
+  .nsd-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+  }
+  .nsd-item:last-child { border-bottom: none; }
+  .nsd-item:hover { background: rgba(212,160,23,.1); }
+  .nsd-sym { color: var(--gold); font-weight: 700; }
+  .nsd-name { color: var(--text-sub); font-size: 0.62rem; display: block; }
+  .nsd-px { color: var(--white); text-align: right; }
+
+  /* Security Intelligence Modal */
+  .nse-modal-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(5,6,14,.8); backdrop-filter: blur(6px);
+    z-index: 500; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .nse-modal-backdrop.open { display: flex; }
+  .nse-modal {
+    width: 100%; max-width: 920px; max-height: 88vh; overflow-y: auto;
+    background: #111228; border: 1px solid var(--gold-line);
+    border-radius: 14px; padding: 1.5rem;
+    box-shadow: 0 24px 60px rgba(0,0,0,.75);
+  }
+  .nse-modal-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+    padding-bottom: 1rem; margin-bottom: 1rem;
+    border-bottom: 1px solid rgba(212,160,23,.18);
+  }
+  .nse-modal-close {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15);
+    color: var(--text); border-radius: 8px; padding: 5px 11px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+  }
+  .nse-modal-close:hover { border-color: var(--gold); color: var(--gold); }
+  .nse-kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px; margin-bottom: 1rem;
+  }
+  .nse-kpi {
+    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .nse-kpi span { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: var(--text-sub); text-transform: uppercase; }
+  .nse-kpi strong { font-family: 'JetBrains Mono', monospace; font-size: 1rem; color: var(--white); }
+  .nse-chain-table {
+    width: 100%; border-collapse: collapse;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+  }
+  .nse-chain-table th {
+    padding: 7px 8px; background: rgba(255,255,255,.05);
+    color: var(--gold); text-align: right; border-bottom: 1px solid var(--gold-line);
+  }
+  .nse-chain-table td {
+    padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.06);
+    text-align: right; color: var(--text);
+  }
+  .nse-chain-table tr.atm-row td { background: rgba(212,160,23,.12); font-weight: 700; }
+  .nse-chain-table td.strike-col, .nse-chain-table th.strike-col {
+    text-align: center; color: var(--gold); background: rgba(255,255,255,.04);
+  }
 
   /* Hamburger */
   .nav-hamburger {
@@ -198,12 +295,13 @@
     padding: 10px 12px; font-size: 0.75rem;
   }
 
-  @media(max-width:900px) {
+  @media(max-width:1050px) {
     .nav-links { display: none; }
     .nav-hamburger { display: flex; }
   }
-  @media(max-width:500px) {
+  @media(max-width:600px) {
     .nav-brand-sub { display: none; }
+    .nav-search-wrap { width: 165px; }
   }
 
   /* ═══════════════════════════════════════════════════════════════
@@ -703,24 +801,21 @@
   <div class="nav-links" role="menubar">
     <a href="/"                  class="nav-link {% if request.path=='/' %}active{% endif %}" role="menuitem">🏠 Home</a>
     <a href="/study"             class="nav-link {% if request.path=='/study' %}active{% endif %}" role="menuitem">📚 Study</a>
-    <a href="/volatility-engine" class="nav-link nav-module {% if request.path=='/volatility-engine' %}active{% endif %}" role="menuitem">
-      <span class="nl-num">M3</span> ⚡ Volatility Engine
-    </a>
-    <a href="/decay-optimizer"   class="nav-link nav-module {% if request.path=='/decay-optimizer' %}active{% endif %}" role="menuitem">
-      <span class="nl-num">M4</span> ⏱ Decay Optimizer
-    </a>
-    <a href="/strategy-lab"      class="nav-link nav-module {% if request.path=='/strategy-lab' %}active{% endif %}" role="menuitem">
-      <span class="nl-num">M2</span> 📐 Strategy Lab
-    </a>
+    <a href="/volatility-engine" class="nav-link {% if request.path=='/volatility-engine' %}active{% endif %}" role="menuitem">⚡ Volatility</a>
+    <a href="/decay-optimizer"   class="nav-link {% if request.path=='/decay-optimizer' %}active{% endif %}" role="menuitem">⏱ Decay</a>
+    <a href="/strategy-lab"      class="nav-link {% if request.path=='/strategy-lab' %}active{% endif %}" role="menuitem">📐 Strategy Lab</a>
     <a href="/calculator"        class="nav-link {% if request.path=='/calculator' %}active{% endif %}" role="menuitem">🔢 Calculator</a>
-    <a href="/portfolio"         class="nav-link nav-module {% if request.path=='/portfolio' %}active{% endif %}" role="menuitem">
-      <span class="nl-num">M1</span> 📊 Portfolio
-    </a>
+    <a href="/portfolio"         class="nav-link {% if request.path=='/portfolio' %}active{% endif %}" role="menuitem">📊 Portfolio</a>
     <a href="/arena"             class="nav-link {% if request.path=='/arena' %}active{% endif %}" role="menuitem">🏟 Arena</a>
   </div>
 
   <div class="nav-right">
-    <a href="/volatility-engine" class="nav-cta">Start Analysis →</a>
+    <div class="nav-search-wrap">
+      <span class="nav-search-icon">🔍</span>
+      <input type="text" id="globalNseSearch" class="nav-search-input"
+             placeholder="Search NSE (RELIANCE, NIFTY)..." autocomplete="off" />
+      <div id="globalSearchDropdown" class="nav-search-dropdown"></div>
+    </div>
     <button class="nav-hamburger" aria-label="Toggle menu" aria-expanded="false" onclick="toggleMobileNav(this)">
       <span></span><span></span><span></span>
     </button>
@@ -731,38 +826,68 @@
 <div class="nav-mobile-menu" id="mobileNav" role="menu">
   <a href="/"                  class="nav-link" role="menuitem">🏠 Home</a>
   <a href="/study"             class="nav-link" role="menuitem">📚 Study</a>
-  <a href="/volatility-engine" class="nav-link" role="menuitem">⚡ Volatility Engine (M3)</a>
-  <a href="/decay-optimizer"   class="nav-link" role="menuitem">⏱ Decay Optimizer (M4)</a>
-  <a href="/strategy-lab"      class="nav-link" role="menuitem">📐 Strategy Lab (M2)</a>
+  <a href="/volatility-engine" class="nav-link" role="menuitem">⚡ Volatility Engine</a>
+  <a href="/decay-optimizer"   class="nav-link" role="menuitem">⏱ Decay Optimizer</a>
+  <a href="/strategy-lab"      class="nav-link" role="menuitem">📐 Strategy Lab</a>
   <a href="/calculator"        class="nav-link" role="menuitem">🔢 Calculator</a>
-  <a href="/portfolio"         class="nav-link" role="menuitem">📊 Portfolio Dashboard (M1)</a>
+  <a href="/portfolio"         class="nav-link" role="menuitem">📊 Portfolio Dashboard</a>
   <a href="/arena"             class="nav-link" role="menuitem">🏟 Arena</a>
 </div>
 
-<!-- ═══ WORKFLOW STRIP (shown on module pages) ═══ -->
-{% if show_workflow %}
-<div class="workflow-strip" role="navigation" aria-label="Platform workflow">
-  <a href="/volatility-engine" class="wf-step {% if workflow_step==1 %}wf-active{% endif %}">
-    <span class="wf-step-num">1</span> Volatility Engine
-  </a>
-  <span class="wf-arrow">→</span>
-  <a href="/decay-optimizer" class="wf-step {% if workflow_step==2 %}wf-active{% endif %}">
-    <span class="wf-step-num">2</span> Decay Optimizer
-  </a>
-  <span class="wf-arrow">→</span>
-  <a href="/strategy-lab" class="wf-step {% if workflow_step==3 %}wf-active{% endif %}">
-    <span class="wf-step-num">3</span> Strategy Lab
-  </a>
-  <span class="wf-arrow">→</span>
-  <a href="/portfolio" class="wf-step {% if workflow_step==4 %}wf-active{% endif %}">
-    <span class="wf-step-num">4</span> Portfolio Dashboard
-  </a>
-  <span class="wf-arrow">→</span>
-  <a href="/arena" class="wf-step {% if workflow_step==5 %}wf-active{% endif %}">
-    <span class="wf-step-num">5</span> Arena
-  </a>
+<!-- ═══ GLOBAL NSE SECURITY INTELLIGENCE MODAL ═══ -->
+<div id="nseLookupModal" class="nse-modal-backdrop" onclick="if(event.target===this) closeNseModal()">
+  <div class="nse-modal">
+    <div class="nse-modal-head">
+      <div>
+        <div id="nmBadge" style="font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--gold);margin-bottom:4px;">📡 NSE LIVE INTELLIGENCE</div>
+        <h2 id="nmTitle" style="font-family:'Cinzel',serif;font-size:1.35rem;color:var(--white);margin:0;">—</h2>
+        <div id="nmSubtitle" style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text-sub);margin-top:4px;">—</div>
+      </div>
+      <button type="button" class="nse-modal-close" onclick="closeNseModal()">✕ Close</button>
+    </div>
+
+    <div class="nse-kpi-grid" id="nmKpis"></div>
+
+    <div id="nmActions" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1.1rem;"></div>
+
+    <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:1rem;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:.75rem;">
+        <div>
+          <strong style="font-family:'Cinzel',serif;font-size:.9rem;color:var(--gold);">⛓ Theoretical Option Chain (ATM ± 5 Strikes)</strong>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text-sub);">
+            Priced via Black-Scholes-Merton using live NSE CM Spot &amp; Realized Volatility / India VIX (NSE MCP serves Cash Market &amp; Index feeds)
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:.7rem;">
+          <span>DTE:</span>
+          <select id="nmChainDte" onchange="reloadModalOptionChain()" style="background:#161830;color:#fff;border:1px solid var(--gold-line);border-radius:6px;padding:4px 8px;">
+            <option value="7">7 days</option>
+            <option value="14">14 days</option>
+            <option value="30">30 days</option>
+          </select>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="nse-chain-table">
+          <thead>
+            <tr>
+              <th>Call Θ</th>
+              <th>Call Δ</th>
+              <th>Call ₹</th>
+              <th class="strike-col">Strike</th>
+              <th>Put ₹</th>
+              <th>Put Δ</th>
+              <th>Put Θ</th>
+              <th>Gamma Γ</th>
+              <th>Vega ν</th>
+            </tr>
+          </thead>
+          <tbody id="nmChainBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </div>
-{% endif %}
 
 <!-- ═══ PAGE CONTENT ═══ -->
 <main class="page-content" id="main-content">
@@ -883,12 +1008,155 @@ const XP = {
 document.addEventListener('DOMContentLoaded', function() {
   const params = new URLSearchParams(window.location.search);
   params.forEach((val, key) => {
-    const el = document.getElementById(key);
+    const el = document.getElementById(key) || document.querySelector(`[name="${key}"]`);
     if (el && (el.tagName === 'INPUT' || el.tagName === 'SELECT')) {
       el.value = val;
     }
   });
 });
+
+// ── Global NSE Security Search & Intelligence Modal ──
+let _nseSearchTimer = null;
+let _activeModalSymbol = 'NIFTY';
+let _activeModalIv = 18;
+
+(function initGlobalNseSearch() {
+  const inp = document.getElementById('globalNseSearch');
+  const dd = document.getElementById('globalSearchDropdown');
+  if (!inp || !dd) return;
+
+  inp.addEventListener('input', function() {
+    clearTimeout(_nseSearchTimer);
+    const q = inp.value.trim();
+    if (!q) { dd.classList.remove('open'); dd.innerHTML = ''; return; }
+    _nseSearchTimer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/v1/market/search?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        const rows = data.results || [];
+        if (!rows.length) {
+          dd.innerHTML = '<div class="nsd-item"><span class="nsd-name">No matching NSE symbol found. Press Enter to query directly.</span></div>';
+        } else {
+          dd.innerHTML = rows.map(r => `
+            <div class="nsd-item" onclick="openNseModal('${r.symbol.replace(/'/g, "\\'")}')">
+              <div>
+                <span class="nsd-sym">${r.symbol}</span>
+                <span class="nsd-name">${r.name || ''}</span>
+              </div>
+              <div class="nsd-px">
+                ${r.last_close != null ? '₹' + Number(r.last_close).toLocaleString('en-IN') : 'Quote →'}
+                ${r.pct_change != null ? `<span class="nsd-name" style="color:${r.pct_change>=0?'#4dff91':'#ff4d4d'}">${r.pct_change>=0?'+':''}${r.pct_change}%</span>` : ''}
+              </div>
+            </div>
+          `).join('');
+        }
+        dd.classList.add('open');
+      } catch (e) {
+        dd.classList.remove('open');
+      }
+    }, 220);
+  });
+
+  inp.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && inp.value.trim()) {
+      e.preventDefault();
+      dd.classList.remove('open');
+      openNseModal(inp.value.trim().toUpperCase());
+    }
+  });
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.nav-search-wrap')) dd.classList.remove('open');
+  });
+})();
+
+async function openNseModal(symbol) {
+  _activeModalSymbol = (symbol || 'NIFTY').trim().toUpperCase();
+  const modal = document.getElementById('nseLookupModal');
+  const dd = document.getElementById('globalSearchDropdown');
+  if (dd) dd.classList.remove('open');
+  modal.classList.add('open');
+
+  document.getElementById('nmBadge').textContent = '📡 QUERYING NSE MCP...';
+  document.getElementById('nmTitle').textContent = _activeModalSymbol;
+  document.getElementById('nmSubtitle').textContent = 'Loading live spot, historical volatility, and BSM option chain...';
+  document.getElementById('nmKpis').innerHTML = '';
+  document.getElementById('nmChainBody').innerHTML = '<tr><td colspan="9" style="text-align:center;padding:18px;color:var(--text-sub);">Loading...</td></tr>';
+
+  try {
+    const dte = document.getElementById('nmChainDte').value || 7;
+    const res = await fetch(`/api/v1/market/analytics?symbol=${encodeURIComponent(_activeModalSymbol)}&days=${dte}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to load symbol data');
+
+    const q = data.quote || {};
+    const v = data.volatility || {};
+    const tr = data.tail_risk || {};
+    const vix = data.india_vix;
+    _activeModalIv = vix ? vix.current : v.hv_20d;
+
+    document.getElementById('nmBadge').textContent = data.is_live ? '🟢 LIVE NSE MCP DATA' : '🟡 REFERENCE FALLBACK DATA';
+    document.getElementById('nmTitle').textContent = `${data.symbol}${q.name && q.name !== data.symbol ? ' — ' + q.name : ''}`;
+    const chgColor = (q.change_pct || 0) >= 0 ? '#4dff91' : '#ff4d4d';
+    document.getElementById('nmSubtitle').innerHTML =
+      `Spot: <strong style="color:#fff">₹${Number(data.spot).toLocaleString('en-IN')}</strong> ` +
+      `<span style="color:${chgColor}">(${(q.change_pct || 0) >= 0 ? '+' : ''}${q.change_pct || 0}%)</span> · ` +
+      `As of ${q.as_of || data.date_range.end} · ${data.sessions_analyzed} EOD sessions`;
+
+    document.getElementById('nmKpis').innerHTML = `
+      <div class="nse-kpi"><span>Spot Price</span><strong>₹${Number(data.spot).toLocaleString('en-IN')}</strong></div>
+      <div class="nse-kpi"><span>20D Realized HV</span><strong style="color:var(--gold)">${v.hv_20d}%</strong></div>
+      <div class="nse-kpi"><span>60D Realized HV</span><strong>${v.hv_60d}%</strong></div>
+      <div class="nse-kpi"><span>${vix ? 'India VIX' : 'HV Rank (52W)'}</span><strong style="color:#4dff91">${vix ? vix.current + '%' : v.hv_rank + '%'}</strong></div>
+      <div class="nse-kpi"><span>99% 1D VaR</span><strong style="color:#ff4d4d">${tr.var_99_1d}%</strong></div>
+      <div class="nse-kpi"><span>52W Range</span><strong style="font-size:.8rem">₹${Number(q.week_52_low || 0).toLocaleString('en-IN')}–${Number(q.week_52_high || 0).toLocaleString('en-IN')}</strong></div>
+    `;
+
+    const atm = (data.option_chain && data.option_chain.atm_strike) || Math.round(data.spot);
+    document.getElementById('nmActions').innerHTML = `
+      <a class="btn btn-primary" style="padding:7px 14px;font-size:.72rem;" href="/calculator?spot=${data.spot}&strike=${atm}&iv=${_activeModalIv}&dividend=${q.div_yield || 0}&lot_size=${q.lot_size || 1}">🔢 Open in Calculator</a>
+      <a class="btn btn-secondary" style="padding:7px 14px;font-size:.72rem;" href="/volatility-engine?symbol=${encodeURIComponent(data.symbol)}">⚡ Open in Volatility Engine</a>
+      <a class="btn btn-ghost" style="padding:7px 14px;font-size:.72rem;" href="/scenarios?spot=${data.spot}&strike=${atm}&iv=${_activeModalIv}&nse_symbol=${encodeURIComponent(data.symbol)}">🌩 Stress Test Scenarios</a>
+    `;
+
+    renderModalChain(data.option_chain);
+  } catch (err) {
+    document.getElementById('nmBadge').textContent = '⚠️ ERROR';
+    document.getElementById('nmSubtitle').textContent = err.message;
+    document.getElementById('nmChainBody').innerHTML = '';
+  }
+}
+
+async function reloadModalOptionChain() {
+  const dte = document.getElementById('nmChainDte').value || 7;
+  try {
+    const res = await fetch(`/api/v1/market/option-chain?symbol=${encodeURIComponent(_activeModalSymbol)}&days=${dte}&iv=${_activeModalIv}`);
+    const chain = await res.json();
+    if (res.ok) renderModalChain(chain);
+  } catch (e) {}
+}
+
+function renderModalChain(chain) {
+  const body = document.getElementById('nmChainBody');
+  const rows = (chain && chain.rows) || [];
+  body.innerHTML = rows.map(r => `
+    <tr class="${r.is_atm ? 'atm-row' : ''}">
+      <td style="color:#ff4d4d">${r.call.theta}</td>
+      <td style="color:#4dff91">${r.call.delta}</td>
+      <td>₹${r.call.price}</td>
+      <td class="strike-col">${r.strike}${r.is_atm ? ' ★' : ''}</td>
+      <td>₹${r.put.price}</td>
+      <td style="color:#ffb347">${r.put.delta}</td>
+      <td style="color:#ff4d4d">${r.put.theta}</td>
+      <td>${r.gamma}</td>
+      <td>${r.vega}</td>
+    </tr>
+  `).join('');
+}
+
+function closeNseModal() {
+  document.getElementById('nseLookupModal').classList.remove('open');
+}
 </script>
 
 <style>

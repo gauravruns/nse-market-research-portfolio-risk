@@ -964,17 +964,17 @@ main { flex: 1; }
 /* ── Arena Level Select Cards ─────────────────────── */
 .levels-grid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 14px;
-  margin-bottom: 24px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 28px;
 }
-@media (max-width: 1000px) { .levels-grid { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 600px)  { .levels-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 960px) { .levels-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .levels-grid { grid-template-columns: 1fr; } }
 
 .lsc {
   background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
-  padding: 18px 14px; text-align: center;
-  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 24px 20px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
   transition: transform .2s, border-color .2s;
 }
 .lsc-open { cursor: pointer; }
@@ -1038,7 +1038,10 @@ main { flex: 1; }
 
 /* 4-col grid for calc inputs */
 .calc-form-grid-4 {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: end;
+}
+.calc-form-grid-4 .form-group label {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px;
 }
 @media (max-width: 900px) { .calc-form-grid-4 { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 500px)  { .calc-form-grid-4 { grid-template-columns: 1fr; } }
@@ -1724,10 +1727,95 @@ main { flex: 1; }
   color: #e8e8f0;
   margin-bottom: 0.5rem;
 }
+.hero-title .gold { color: var(--gold, #d4a017); }
 .hero-subtitle {
   font-size: 0.9rem;
   color: #9898b0;
   max-width: 560px;
   margin: 0 auto;
   line-height: 1.6;
+}
+
+/* ── Portfolio Summary & Breakdown Table ───────────── */
+.port-summary-card, .breakdown-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+}
+.port-greeks-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+@media (max-width: 900px) { .port-greeks-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .port-greeks-grid { grid-template-columns: 1fr; } }
+.pg-item {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.pg-item.delta-bg { border-left-color: var(--gold); }
+.pg-item.gamma-bg { border-left-color: var(--teal); }
+.pg-item.theta-bg { border-left-color: var(--red); }
+.pg-item.vega-bg  { border-left-color: var(--purple); }
+.pg-item.dollar-bg{ border-left-color: var(--gold2); }
+.pg-sym   { font-family: var(--font-display); font-size: 1.15rem; color: var(--gold); }
+.pg-label { font-family: var(--font-mono); font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.pg-val   { font-family: var(--font-mono); font-size: 1.2rem; font-weight: 700; color: var(--text); }
+
+.breakdown-scroll { overflow-x: auto; }
+.breakdown-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: .8rem;
+}
+.breakdown-table th {
+  text-align: left;
+  padding: .65rem .85rem;
+  background: var(--bg3);
+  color: var(--muted);
+  border-bottom: 1px solid var(--border2);
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.breakdown-table td {
+  padding: .65rem .85rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+.breakdown-table tr.totals-row td {
+  background: rgba(212,160,23,.06);
+  border-top: 1px solid var(--gold);
+  border-bottom: none;
+}
+.type-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: .68rem;
+  font-weight: 700;
+}
+.type-badge.call { background: rgba(74,222,128,.14); color: var(--green); }
+.type-badge.put  { background: rgba(251,191,36,.14); color: var(--amber); }
+
+/* ── Strategy Lab Container Spacing ────────────────── */
+.lab-shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+}
+.lab-shell .lab-nav {
+  padding: 1rem 0;
+  margin-bottom: 0.5rem;
+}
+.lab-shell .lab-panel {
+  padding: 1.5rem 0;
 }

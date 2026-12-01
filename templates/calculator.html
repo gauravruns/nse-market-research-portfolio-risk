@@ -51,7 +51,23 @@
 
   <!-- ── FORM: BSM / Binomial ── -->
   <div id="form-bsm-bin" class="calc-input-card {% if model=='pcp' %}hidden{% endif %}">
-    <h2 class="card-title">📥 Position Inputs</h2>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;margin-bottom:1rem;">
+      <h2 class="card-title" style="margin:0;">📥 Position Inputs</h2>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;">
+        <input type="text" id="calc-nse-symbol" list="calc-nse-list" value="NIFTY"
+               class="form-input" style="width:160px;padding:.38rem .6rem;font-size:.8rem;text-transform:uppercase;"
+               placeholder="Any NSE symbol..." />
+        <datalist id="calc-nse-list">
+          {% for sym in symbols|default([]) %}
+          <option value="{{ sym.symbol }}">{{ sym.name }} (Lot {{ sym.lot_size }})</option>
+          {% endfor %}
+        </datalist>
+        <button type="button" class="btn btn-secondary" style="padding:.4rem .8rem;font-size:.78rem;" onclick="fetchNSEForCalc()">
+          📡 Load NSE Spot &amp; HV
+        </button>
+        <span id="calc-nse-badge" style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text-sub);"></span>
+      </div>
+    </div>
     <form method="POST" action="/calculator" autocomplete="off">
       <input type="hidden" name="model" id="model-field-bsm"
              value="{{ model if model in ('bsm','binomial') else 'bsm' }}" />
@@ -400,6 +416,38 @@ function showFtab(id, btn) {
   });
   document.querySelectorAll('.ftab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+}
+
+async function fetchNSEForCalc() {
+  const sym = document.getElementById('calc-nse-symbol').value || 'NIFTY';
+  const badge = document.getElementById('calc-nse-badge');
+  badge.textContent = 'Fetching...';
+  try {
+    const res = await fetch(`/api/v1/market/analytics?symbol=${encodeURIComponent(sym)}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Fetch failed');
+    const form = document.querySelector('#form-bsm-bin form');
+    const spot = data.spot;
+    const step = spot > 10000 ? 50 : spot > 1000 ? 10 : 5;
+    form.querySelector('input[name="spot"]').value = spot;
+    form.querySelector('input[name="strike"]').value = Math.round(spot / step) * step;
+    form.querySelector('input[name="iv"]').value = data.volatility.hv_20d;
+    if (data.quote && data.quote.div_yield !== undefined) {
+      form.querySelector('input[name="dividend"]').value = data.quote.div_yield;
+    }
+    if (data.quote && data.quote.lot_size) {
+      form.querySelector('input[name="lot_size"]').value = data.quote.lot_size;
+    }
+    if (!form.querySelector('input[name="days"]').value) {
+      form.querySelector('input[name="days"]').value = 7;
+    }
+    if (!form.querySelector('input[name="rate"]').value) {
+      form.querySelector('input[name="rate"]').value = 5.28;
+    }
+    badge.textContent = `${data.is_live ? '🟢 Live' : '🟡 Ref'} ₹${spot} · 20D HV ${data.volatility.hv_20d}%`;
+  } catch (err) {
+    badge.textContent = `⚠️ ${err.message}`;
+  }
 }
 </script>
 {% endblock %}

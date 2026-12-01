@@ -9,18 +9,46 @@ A gamified educational simulation for options portfolio risk management. Built w
 ## 📁 Project Structure
 
 ```
-greek_gods_arena/
-├── app.py                  ← Main Flask app + BSM calculator logic
-├── requirements.txt        ← Python packages needed
-├── templates/
-│   ├── base.html           ← Navigation + footer (shared layout)
-│   ├── index.html          ← Home / Landing page
-│   ├── study.html          ← Greeks study section (all 5 Greeks explained)
-│   ├── calculator.html     ← BSM Calculator
-│   └── scenarios.html      ← Scenario stress test engine
-└── static/
-    ├── css/style.css       ← All styling
-    └── js/main.js          ← Small JavaScript enhancements
+greek-gods-trading-arena/
+├── app.py                     ← App factory, logging & global error handlers
+├── config.py                  ← Env-driven config (Dev/Prod/Test, limits, NSE MCP)
+├── requirements.txt           ← Python dependencies
+├── routes/
+│   ├── ui.py                  ← Flask Blueprint for UI template pages
+│   └── api.py                 ← Versioned JSON API Blueprint (/api/v1 & /api)
+├── services/
+│   ├── pricing.py             ← BSM, single-pass CRR Binomial, Put-Call Parity, Portfolio Risk
+│   ├── quant_analytics.py     ← Realized HV Cone, HV Rank, Historical VaR & CVaR
+│   ├── nse_client.py          ← Streamable HTTP MCP client (NSE Bhavcopy & CM Market) + TTL cache
+│   └── arena_engine.py        ← 6-level Greek hedging simulation engine
+├── utils/
+│   └── helpers.py             ← Input parsing & dynamic form-row extraction
+├── tests/
+│   └── test_app.py            ← Unit & integration tests (pricing, analytics, routes, APIs)
+├── templates/                 ← Jinja2 HTML views
+└── static/                    ← CSS & JS assets
+```
+
+---
+
+## 📡 NSE India MCP Integration & Quant Analytics
+
+The platform integrates directly with NSE India's official Streamable HTTP Model Context Protocol (MCP) endpoints:
+- **CM Market (`https://mcp.nseindia.in/cmmkt/mcp`):** Live/delayed underlying spot snapshots cached with a 60s TTL.
+- **Bhavcopy (`https://mcp.nseindia.in/bhavcopy/cm/mcp`):** Multi-year daily EOD history cached with a 6h TTL.
+
+Using `services/quant_analytics.py`, the backend computes:
+- **Multi-Horizon Realized Volatility (10D / 20D / 30D / 60D / 90D / 252D)** & **Volatility Cone** (min / 25th / median / 75th / max + current percentile)
+- **52-Week HV Rank & Percentile** auto-loaded into `/volatility-engine`
+- **Historical Simulation VaR (95% / 99%) & Expected Shortfall (CVaR)** integrated into `/scenarios` as empirical stress shocks
+- **Graceful Fallback:** If upstream NSE MCP endpoints are unreachable or offline, responses explicitly flag `is_live: false` (`source: "reference_fallback"`) and fall back to deterministic reference data.
+
+---
+
+## 🧪 Running Tests
+
+```bash
+python -m unittest discover -s tests -v
 ```
 
 ---

@@ -13,7 +13,23 @@
 
   <!-- INPUT CARD -->
   <div class="port-input-card">
-    <h2 class="card-title">📥 Position Inputs</h2>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;margin-bottom:1rem;">
+      <h2 class="card-title" style="margin:0;">📥 Position Inputs</h2>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;">
+        <input type="text" id="port-nse-symbol" list="port-nse-list" value="NIFTY"
+               class="form-input" style="width:150px;padding:.38rem .6rem;font-size:.8rem;text-transform:uppercase;"
+               placeholder="Any NSE symbol..." />
+        <datalist id="port-nse-list">
+          {% for sym in symbols|default([]) %}
+          <option value="{{ sym.symbol }}">{{ sym.name }}</option>
+          {% endfor %}
+        </datalist>
+        <button type="button" class="btn btn-secondary" style="padding:.4rem .8rem;font-size:.78rem;" onclick="fetchNSEForPortfolio()">
+          📡 Load NSE Spot
+        </button>
+        <span id="port-nse-badge" style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text-sub);"></span>
+      </div>
+    </div>
     <form method="POST" action="/portfolio" id="port-form" autocomplete="off">
 
       <div class="global-inputs" style="margin-bottom:1.25rem;grid-template-columns:1fr 1fr 1fr">
@@ -182,5 +198,22 @@ addRow({ name: "{{ p.name }}", type: "{{ p.type }}", strike: {{ p.strike }}, iv:
 {% else %}
 addRow(); // start with one empty row
 {% endif %}
+
+async function fetchNSEForPortfolio() {
+  const sym = document.getElementById('port-nse-symbol').value || 'NIFTY';
+  const badge = document.getElementById('port-nse-badge');
+  badge.textContent = 'Loading...';
+  try {
+    const res = await fetch(`/api/v1/market/quote?symbol=${encodeURIComponent(sym)}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Fetch failed');
+    document.getElementById('spot-input').value = data.spot;
+    const divInput = document.querySelector('#port-form input[name="dividend"]');
+    if (divInput && data.div_yield !== undefined) divInput.value = data.div_yield;
+    badge.textContent = `${data.is_live ? '🟢 Live' : '🟡 Ref'} ${data.symbol} ₹${data.spot}`;
+  } catch (err) {
+    badge.textContent = `⚠️ ${err.message}`;
+  }
+}
 </script>
 {% endblock %}

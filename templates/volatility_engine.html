@@ -644,16 +644,6 @@
   <span class="module-badge">MODULE 3 — VOLATILITY ENGINE</span>
   <h1>IV Rank &amp; Percentile<br>Trading System</h1>
   <p class="subtitle">Volatility-based options decision engine — the brain of your platform</p>
-
-  <div class="flow-bar">
-    <span class="flow-step active">⚡ Volatility Engine</span>
-    <span class="flow-arrow">→</span>
-    <span class="flow-step"><a href="/strategy-lab" style="color:inherit;text-decoration:none">📐 Strategy Lab</a></span>
-    <span class="flow-arrow">→</span>
-    <span class="flow-step"><a href="/portfolio" style="color:inherit;text-decoration:none">📊 Greeks Dashboard</a></span>
-    <span class="flow-arrow">→</span>
-    <span class="flow-step"><a href="/arena" style="color:inherit;text-decoration:none">🏟 Arena</a></span>
-  </div>
 </div>
 
 <!-- ══════════════════════════════════════════════════════════════
@@ -663,6 +653,23 @@
   <h2 class="ve-section-title"><span class="icon">⚡</span>IV Analysis Calculator</h2>
 
   <div class="calc-panel">
+    <!-- NSE MCP Live & Bhavcopy Auto-Populate Bar -->
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;padding:.85rem 1rem;margin-bottom:1.25rem;border:1px solid rgba(212,160,23,.25);border-radius:10px;background:rgba(212,160,23,.05);">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;">📡 NSE Market Feed:</span>
+        <button type="button" class="strat-btn" onclick="loadNSEVolatility('NIFTY')">NIFTY</button>
+        <button type="button" class="strat-btn" onclick="loadNSEVolatility('BANKNIFTY')">BANKNIFTY</button>
+        <button type="button" class="strat-btn" onclick="loadNSEVolatility('RELIANCE')">RELIANCE</button>
+        <button type="button" class="strat-btn" onclick="loadNSEVolatility('TCS')">TCS</button>
+        <button type="button" class="strat-btn" onclick="loadNSEVolatility('HDFCBANK')">HDFCBANK</button>
+        <button type="button" class="strat-btn" onclick="loadNSEVolatility('INFY')">INFY</button>
+        <button type="button" class="strat-btn" style="background:rgba(77,255,145,.12);border-color:rgba(77,255,145,.4);color:#4dff91;" onclick="loadNSEVolatility()">⚡ Fetch Symbol</button>
+      </div>
+      <div id="nseStatusBadge" style="font-family:'JetBrains Mono',monospace;font-size:.68rem;color:rgba(255,255,255,.55);">
+        Click a ticker to load Spot, HV Cone &amp; Tail Risk
+      </div>
+    </div>
+
     <div class="calc-grid">
       <div class="calc-field">
         <label>Current IV (%)</label>
@@ -763,6 +770,34 @@
 
       <!-- Interpretation panel -->
       <div class="interp-panel show" id="interpPanel"></div>
+    </div>
+
+    <!-- NSE Realized Volatility Cone & Empirical Tail Risk Panel -->
+    <div id="nseAnalyticsPanel" style="display:none;margin-top:1.5rem;padding-top:1.3rem;border-top:1px solid rgba(212,160,23,.2);">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:1rem;">
+        <h3 style="font-family:'Cinzel',serif;font-size:1rem;color:var(--gold);margin:0;">
+          📊 NSE Realized Volatility Cone &amp; Historical VaR — <span id="nsePanelSym">NIFTY</span>
+        </h3>
+        <span id="nsePanelSpot" style="font-family:'JetBrains Mono',monospace;font-size:.76rem;color:#4dff91;"></span>
+      </div>
+      <div class="result-cards" id="nseTailRiskCards" style="margin-bottom:1.2rem;"></div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.74rem;color:rgba(255,255,255,.85);">
+          <thead>
+            <tr style="border-bottom:1px solid rgba(212,160,23,.25);color:var(--gold);text-align:left;">
+              <th style="padding:.5rem .6rem;">Window</th>
+              <th style="padding:.5rem .6rem;">Current HV</th>
+              <th style="padding:.5rem .6rem;">Min</th>
+              <th style="padding:.5rem .6rem;">25th Pct</th>
+              <th style="padding:.5rem .6rem;">Median</th>
+              <th style="padding:.5rem .6rem;">75th Pct</th>
+              <th style="padding:.5rem .6rem;">Max</th>
+              <th style="padding:.5rem .6rem;">Percentile</th>
+            </tr>
+          </thead>
+          <tbody id="nseConeBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
@@ -1099,6 +1134,69 @@ function populateStrategies(regime) {
   `).join('');
 }
 
+async function loadNSEVolatility(symOverride) {
+  const symEl = document.getElementById('symbolInput');
+  const symbol = (symOverride || symEl.value || 'NIFTY').trim().toUpperCase();
+  symEl.value = symbol;
+  const badge = document.getElementById('nseStatusBadge');
+  badge.textContent = `Loading ${symbol} from NSE MCP...`;
+
+  try {
+    const res = await fetch(`/api/v1/market/analytics?symbol=${encodeURIComponent(symbol)}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to fetch market analytics');
+
+    const v = data.volatility;
+    document.getElementById('hvInput').value = v.hv_20d;
+    if (data.india_vix) {
+      document.getElementById('currentIV').value = data.india_vix.current;
+      document.getElementById('highIV').value = data.india_vix.high_52w;
+      document.getElementById('lowIV').value = data.india_vix.low_52w;
+      document.getElementById('daysBelow').value = data.india_vix.days_below;
+    } else {
+      document.getElementById('highIV').value = Math.max(v.hv_52w_high, v.hv_20d + 2).toFixed(1);
+      document.getElementById('lowIV').value = Math.max(1, Math.min(v.hv_52w_low, v.hv_20d - 1)).toFixed(1);
+      document.getElementById('daysBelow').value = v.days_below;
+    }
+
+    const statusTag = data.is_live ? '🟢 Live NSE MCP' : '🟡 Reference Fallback';
+    badge.innerHTML = `${statusTag} · ${data.symbol} Spot ₹${data.spot.toLocaleString('en-IN')} · ${data.sessions_analyzed}d EOD`;
+    if (data.fallback_reason) badge.title = data.fallback_reason;
+
+    document.getElementById('nsePanelSym').textContent = data.symbol;
+    document.getElementById('nsePanelSpot').textContent =
+      `Spot: ₹${data.spot.toLocaleString('en-IN')} · 20D HV: ${v.hv_20d}% · 60D HV: ${v.hv_60d}% (${data.date_range.start} → ${data.date_range.end})`;
+
+    const tr = data.tail_risk;
+    document.getElementById('nseTailRiskCards').innerHTML = `
+      <div class="result-card"><span class="label">95% 1D VaR</span><span class="value neutral">${tr.var_95_1d}%</span><span class="sub">Daily loss threshold</span></div>
+      <div class="result-card"><span class="label">99% 1D VaR</span><span class="value high">${tr.var_99_1d}%</span><span class="sub">Tail 1% threshold</span></div>
+      <div class="result-card"><span class="label">99% 1D CVaR</span><span class="value high">${tr.cvar_99_1d}%</span><span class="sub">Expected shortfall</span></div>
+      <div class="result-card"><span class="label">99% 5D VaR</span><span class="value high">${tr.var_99_5d}%</span><span class="sub">Weekly tail move</span></div>
+      <div class="result-card"><span class="label">Worst 5D Drop</span><span class="value high">${tr.worst_5d.return_pct}%</span><span class="sub">${tr.worst_5d.end_date}</span></div>
+      <div class="result-card"><span class="label">HV Rank (20D)</span><span class="value">${v.hv_rank}%</span><span class="sub">${v.hv_52w_low}% – ${v.hv_52w_high}%</span></div>
+    `;
+
+    document.getElementById('nseConeBody').innerHTML = (data.volatility_cone || []).map(row => `
+      <tr style="border-bottom:1px solid rgba(255,255,255,.06);">
+        <td style="padding:.45rem .6rem;color:var(--gold);font-weight:600;">${row.window}</td>
+        <td style="padding:.45rem .6rem;color:#fff;font-weight:600;">${row.current}%</td>
+        <td style="padding:.45rem .6rem;">${row.min}%</td>
+        <td style="padding:.45rem .6rem;">${row.p25}%</td>
+        <td style="padding:.45rem .6rem;">${row.median}%</td>
+        <td style="padding:.45rem .6rem;">${row.p75}%</td>
+        <td style="padding:.45rem .6rem;">${row.max}%</td>
+        <td style="padding:.45rem .6rem;color:#4dff91;">${row.percentile}%</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('nseAnalyticsPanel').style.display = 'block';
+    calcIV();
+  } catch (err) {
+    badge.textContent = `⚠️ ${err.message}`;
+  }
+}
+
 // ── Default populate on load ──
 populateStrategies('high');
 
@@ -1250,6 +1348,10 @@ function restartGame() {
 
 // Init on page load
 loadScenario(0);
+const _urlSym = new URLSearchParams(window.location.search).get('symbol');
+if (_urlSym) {
+  loadNSEVolatility(_urlSym);
+}
 </script>
 
 {% endblock %}
