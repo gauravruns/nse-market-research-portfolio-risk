@@ -2,7 +2,7 @@
 
 **Indian Capital Markets Research, Volatility Intelligence & Portfolio Risk Dashboard**
 
-🌐 **Live App (Railway):** [https://greek-gods-trading-arena-production.up.railway.app](https://greek-gods-trading-arena-production.up.railway.app)  
+🌐 **Live App (Railway):** [https://nse-market-research-portfolio.up.railway.app](https://nse-market-research-portfolio.up.railway.app)  
 📦 **GitHub Repository:** [https://github.com/gauravruns/nse-market-research-portfolio-risk](https://github.com/gauravruns/nse-market-research-portfolio-risk)
 
 An end-to-end Indian securities research, volatility analysis, scenario stress-testing, and portfolio risk management platform powered by **live NSE India market feeds (MCP)**, **Black-Scholes-Merton / Binomial valuation**, and **historical tail-risk analytics (VaR / CVaR)**.
