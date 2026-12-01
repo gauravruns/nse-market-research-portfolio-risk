@@ -1,4 +1,4 @@
-"""Flask application entry point and factory for Greek Gods Trading Arena."""
+"""Flask application entry point and factory for NSE Market Research & Portfolio Risk Platform."""
 
 import logging
 

@@ -1,9 +1,9 @@
-# ⚡ Greek Gods Trading Arena
+# 📊 NSE Market Research & Portfolio Risk Platform
 
-**NSE Market Research, Volatility Intelligence & Portfolio Risk Platform** — *ZeTheta Algorithms Research Project*
+**Indian Capital Markets Research, Volatility Intelligence & Portfolio Risk Dashboard**
 
 🌐 **Live App (Railway):** [https://greek-gods-trading-arena-production.up.railway.app](https://greek-gods-trading-arena-production.up.railway.app)  
-📦 **Repository:** [https://github.com/gauravruns/greek-gods-trading-arena](https://github.com/gauravruns/greek-gods-trading-arena)
+📦 **GitHub Repository:** [https://github.com/gauravruns/nse-market-research-portfolio-risk](https://github.com/gauravruns/nse-market-research-portfolio-risk)
 
 An end-to-end Indian securities research, volatility analysis, scenario stress-testing, and portfolio risk management platform powered by **live NSE India market feeds (MCP)**, **Black-Scholes-Merton / Binomial valuation**, and **historical tail-risk analytics (VaR / CVaR)**.
 
@@ -25,7 +25,7 @@ An end-to-end Indian securities research, volatility analysis, scenario stress-t
 ## 📁 Project Structure
 
 ```text
-greek-gods-trading-arena/
+nse-market-research-portfolio-risk/
 ├── app.py                     ← Flask app factory, structured logging & global error handlers
 ├── config.py                  ← Env-driven config (Dev/Prod/Test, desk limits, NSE MCP URLs)
 ├── Procfile                   ← Production Gunicorn entrypoint for Railway / Render
