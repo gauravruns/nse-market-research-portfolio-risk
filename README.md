@@ -121,5 +121,5 @@ railway up
 
 ---
 
-*ZeTheta Algorithms Private Limited · Market Research & Portfolio Risk Platform*  
+*Market Research & Portfolio Risk Platform*  
 *For educational and research purposes only. Not investment advice.*
